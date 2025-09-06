@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="GBK">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社交平台 0.9版本</title>
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft YaHei", sans-serif;
+}
+
+body {
+    background-color: #f5f5f5;
+    color: #333333;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    width: 1200px;
+    height: 700px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    overflow: hidden;
+}
+
+/* 左侧边栏 */
+.sidebar {
+    width: 280px;
+    background: #2e2e2e;
+    color: white;
+    display: flex;
+    flex-direction: column;
+}
+
+.user-info {
+    padding: 20px;
+    background: #232323;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    background: #1e88e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: white;
+}
+
+.user-details {
+    flex: 1;
+}
+
+.username {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.user-role {
+    font-size: 12px;
+    color: #bbbbbb;
+    margin-top: 2px;
+}
+
+.sidebar-tabs {
+    display: flex;
+    border-bottom: 1px solid #3d3d3d;
+}
+
+.tab {
+    flex: 1;
+    text-align: center;
+    padding: 12px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.tab.active {
+    background: #1e88e5;
+}
+
+.tab-content {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.contact-item, .group-item {
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #3d3d3d;
+}
+
+.contact-item:hover, .group-item:hover {
+    background: #3d3d3d;
+}
+
+.contact-avatar, .group-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    background: #64b5f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+}
+
+/* 主内容区 */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #e0e0e0;
+}
+
+.chat-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chat-title {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.chat-actions button {
+    background: none;
+    border: none;
+    color: #1e88e5;
+    cursor: pointer;
+    margin-left: 10px;
+    font-size: 13px;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #f5f5f5;
+}
+
+.message {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.message-self {
+    align-items: flex-end;
+}
+
+.message-other {
+    align-items: flex-start;
+}
+
+.message-bubble {
+    max-width: 70%;
+    padding: 10px 15px;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.message-self .message-bubble {
+    background: #95de7d;
+    border-top-right-radius: 0;
+}
+
+.message-other .message-bubble {
+    background: white;
+    border-top-left-radius: 0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.message-sender {
+    font-size: 12px;
+    color: #888888;
+    margin-bottom: 5px;
+}
+
+.message-time {
+    font-size: 11px;
+    color: #aaaaaa;
+    margin-top: 5px;
+    text-align: right;
+}
+
+.chat-input {
+    padding: 15px 20px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 10px 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.chat-input button {
+    padding: 10px 20px;
+    background: #1e88e5;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* 右侧边栏 */
+.right-sidebar {
+    width: 320px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+}
+
+.right-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid #e0e0e0;
+    font-weight: bold;
+}
+
+.right-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.post {
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 15px;
+    padding: 15px;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+}
+
+.post-author {
+    font-weight: bold;
+    color: #1e88e5;
+    cursor: pointer;
+}
+
+.post-time {
+    font-size: 12px;
+    color: #888888;
+}
+
+.post-content {
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+.post-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.post-action {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #666666;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.video-container {
+    margin-top: 15px;
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* 登录/注册模态框 */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 8px;
+    width: 400px;
+    padding: 30px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.modal-title {
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 22px;
+    color: #1e88e5;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #555555;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 25px;
+}
+
+.btn-primary {
+    padding: 12px 25px;
+    background: #1e88e5;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn-secondary {
+    background: none;
+    border: none;
+    color: #1e88e5;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    background: #4caf50;
+    color: white;
+    border-radius: 4px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    z-index: 1100;
+    display: none;
+}
+
+.admin-panel {
+    padding: 15px;
+    background: #e3f2fd;
+    border-bottom: 1px solid #bbdefb;
+    display: none;
+}
+
+.admin-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.admin-btn {
+    padding: 8px 12px;
+    background: #1e88e5;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+}
+</style>
+</head>
+<body>
+<!-- 登录模态框 -->
+<div id="loginModal" class="modal active">
+    <div class="modal-content">
+        <h2 class="modal-title">欢迎使用社交平台</h2>
+        <div class="form-group">
+            <label for="loginUsername">用户名</label>
+            <input type="text" id="loginUsername" placeholder="请输入用户名">
+        </div>
+        <div class="form-group">
+            <label for="loginPassword">密码</label>
+            <input type="password" id="loginPassword" placeholder="请输入密码">
+        </div>
+        <div class="form-actions">
+            <button class="btn-secondary" onclick="showRegister()">注册新账号</button>
+            <button class="btn-primary" onclick="login()">登录</button>
+        </div>
+    </div>
+</div>
+
+<!-- 注册模态框 -->
+<div id="registerModal" class="modal">
+    <div class="modal-content">
+        <h2 class="modal-title">注册新账号</h2>
+        <div class="form-group">
+            <label for="registerUsername">用户名</label>
+            <input type="text" id="registerUsername" placeholder="请设置用户名">
+        </div>
+        <div class="form-group">
+            <label for="registerPassword">密码</label>
+            <input type="password" id="registerPassword" placeholder="请设置密码">
+        </div>
+        <div class="form-actions">
+            <button class="btn-secondary" onclick="showLogin()">返回登录</button>
+            <button class="btn-primary" onclick="register()">注册</button>
+        </div>
+    </div>
+</div>
+
+<!-- 通知 -->
+<div id="notification" class="notification"></div>
+
+<!-- 主容器 -->
+<div class="container" style="display: none;" id="appContainer">
+    <!-- 管理员面板 -->
+    <div class="admin-panel" id="adminPanel">
+        <h3>管理员控制面板</h3>
+        <div class="admin-controls">
+            <button class="admin-btn" onclick="showUserManagement()">用户管理</button>
+            <button class="admin-btn" onclick="showGroupManagement()">群组管理</button>
+            <button class="admin-btn" onclick="clearChat()">清空聊天</button>
+            <button class="admin-btn" onclick="postAnnouncement()">发布公告</button>
+            <button class="admin-btn" onclick="manageAdmins()">管理权限</button>
+        </div>
+    </div>
+    
+    <!-- 左侧边栏 -->
+    <div class="sidebar">
+        <div class="user-info">
+            <div class="avatar" id="userAvatar">U</div>
+            <div class="user-details">
+                <div class="username" id="sidebarUsername">用户名</div>
+                <div class="user-role" id="sidebarUserrole">普通用户</div>
+            </div>
+        </div>
+        
+        <div class="sidebar-tabs">
+            <div class="tab active" onclick="switchTab('contacts')">联系人</div>
+            <div class="tab" onclick="switchTab('groups')">群聊</div>
+        </div>
+        
+        <div class="tab-content">
+            <div id="contactsTab">
+                <div class="contact-item" onclick="selectChat('user1')">
+                    <div class="contact-avatar">A</div>
+                    <div>张三</div>
+                </div>
+                <div class="contact-item" onclick="selectChat('user2')">
+                    <div class="contact-avatar">B</div>
+                    <div>李四</div>
+                </div>
+                <div class="contact-item" onclick="selectChat('user3')">
+                    <div class="contact-avatar">C</div>
+                    <div>王五</div>
+                </div>
+            </div>
+            
+            <div id="groupsTab" style="display: none;">
+                <div class="group-item" onclick="selectChat('group1')">
+                    <div class="group-avatar">G1</div>
+                    <div>技术交流群</div>
+                </div>
+                <div class="group-item" onclick="selectChat('group2')">
+                    <div class="group-avatar">G2</div>
+                    <div>同学群</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主聊天区域 -->
+    <div class="main-content">
+        <div class="chat-header">
+            <div class="chat-title" id="chatTitle">选择聊天</div>
+            <div class="chat-actions">
+                <button id="addFriendBtn" style="display: none;" onclick="showAddFriend()">加好友</button>
+                <button id="createGroupBtn" style="display: none;" onclick="showCreateGroup()">建群</button>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message message-other">
+                <div class="message-sender">系统消息</div>
+                <div class="message-bubble">欢迎使用社交平台！请选择聊天对象开始交流。</div>
+                <div class="message-time">刚刚</div>
+            </div>
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" id="messageInput" placeholder="输入消息..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()">发送</button>
+        </div>
+    </div>
+    
+    <!-- 右侧边栏 -->
+    <div class="right-sidebar">
+        <div class="right-header">朋友圈</div>
+        <div class="right-content">
+            <div class="post">
+                <div class="post-header">
+                    <div class="post-author">官方账号</div>
+                    <div class="post-time">10分钟前</div>
+                </div>
+                <div class="post-content">
+                    欢迎使用社交平台0.9版本！这是一个全新的社交体验。
+                </div>
+                <div class="post-actions">
+                    <div class="post-action" onclick="likePost(1)">👍 点赞(12)</div>
+                    <div class="post-action" onclick="commentPost(1)">💬 评论(3)</div>
+                    <div class="post-action" onclick="sharePost(1)">↗️ 转发</div>
+                </div>
+            </div>
+            
+            <div class="post">
+                <div class="post-header">
+                    <div class="post-author">技术分享</div>
+                    <div class="post-time">2小时前</div>
+                </div>
+                <div class="post-content">
+                    分享一个很棒的前端开发教程，适合初学者！
+                </div>
+                <div class="video-container">
+                    <iframe src="https://player.bilibili.com/player.html?aid=84271171&bvid=BV1q7411v7V9&cid=144270092&page=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+                </div>
+                <div class="post-actions">
+                    <div class="post-action" onclick="likePost(2)">👍 点赞(45)</div>
+                    <div class="post-action" onclick="commentPost(2)">💬 评论(8)</div>
+                    <div class="post-action" onclick="sharePost(2)">↗️ 转发</div>
+                </div>
+            </div>
+            
+            <div class="post">
+                <div class="post-header">
+                    <div class="post-author">旅行达人</div>
+                    <div class="post-time">5小时前</div>
+                </div>
+                <div class="post-content">
+                    美丽的西藏风光，有机会一定要去一次！
+                </div>
+                <div class="post-actions">
+                    <div class="post-action" onclick="likePost(3)">👍 点赞(89)</div>
+                    <div class="post-action" onclick="commentPost(3)">💬 评论(15)</div>
+                    <div class="post-action" onclick="sharePost(3)">↗️ 转发</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 用户数据和系统状态
+let currentUser = null;
+let users = JSON.parse(localStorage.getItem('socialPlatformUsers')) || [];
+let messages = JSON.parse(localStorage.getItem('socialPlatformMessages')) || [];
+let posts = JSON.parse(localStorage.getItem('socialPlatformPosts')) || [];
+let currentChat = null;
+let isOwner = false;
+let isAdmin = false;
+let isSuperAdmin = false;
+
+// 初始化函数
+function init() {
+    // 检查是否有默认用户
+    if (users.length === 0) {
+        // 创建默认用户
+        users = [
+            { id: 'user1', username: '张三', password: 'pass1', role: 'user', avatar: 'A' },
+            { id: 'user2', username: '李四', password: 'pass2', role: 'user', avatar: 'B' },
+            { id: 'user3', username: '王五', password: 'pass3', role: 'user', avatar: 'C' },
+            { id: 'admin1', username: '管理员', password: 'admin', role: 'admin', avatar: 'M' },
+            { id: 'superadmin', username: '总管理员', password: 'super', role: 'superadmin', avatar: 'S' },
+            { id: 'owner', username: '服主', password: 'owner', role: 'owner', avatar: 'O' }
+        ];
+        saveToLocalStorage();
+    }
+    
+    // 检查是否有默认消息
+    if (messages.length === 0) {
+        messages = [
+            { id: 'm1', sender: 'system', content: '欢迎使用社交平台！', timestamp: new Date().toISOString(), chatId: 'general' }
+        ];
+        saveToLocalStorage();
+    }
+    
+    // 检查是否有默认帖子
+    if (posts.length === 0) {
+        posts = [
+            { id: 'p1', author: '官方账号', content: '欢迎使用社交平台0.9版本！这是一个全新的社交体验。', timestamp: new Date(Date.now() - 10*60000).toISOString(), likes: 12, comments: 3 },
+            { id: 'p2', author: '技术分享', content: '分享一个很棒的前端开发教程，适合初学者！', timestamp: new Date(Date.now() - 2*3600000).toISOString(), likes: 45, comments: 8 },
+            { id: 'p3', author: '旅行达人', content: '美丽的西藏风光，有机会一定要去一次！', timestamp: new Date(Date.now() - 5*3600000).toISOString(), likes: 89, comments: 15 }
+        ];
+        saveToLocalStorage();
+    }
+}
+
+// 显示登录模态框
+function showLogin() {
+    document.getElementById('loginModal').classList.add('active');
+    document.getElementById('registerModal').classList.remove('active');
+}
+
+// 显示注册模态框
+function showRegister() {
+    document.getElementById('loginModal').classList.remove('active');
+    document.getElementById('registerModal').classList.add('active');
+}
+
+// 登录功能
+function login() {
+    const username = document.getElementById('loginUsername').value;
+    const password = document.getElementById('loginPassword').value;
+    
+    if (!username || !password) {
+        showNotification('请输入用户名和密码');
+        return;
+    }
+    
+    const user = users.find(u => u.username === username && u.password === password);
+    
+    if (user) {
+        currentUser = user;
+        isOwner = user.role === 'owner';
+        isSuperAdmin = user.role === 'superadmin';
+        isAdmin = isOwner || isSuperAdmin || user.role === 'admin';
+        
+        document.getElementById('loginModal').classList.remove('active');
+        document.getElementById('appContainer').style.display = 'flex';
+        
+        // 更新UI
+        updateUI();
+        
+        showNotification('登录成功！');
+    } else {
+        showNotification('用户名或密码错误');
+    }
+}
+
+// 注册功能
+function register() {
+    const username = document.getElementById('registerUsername').value;
+    const password = document.getElementById('registerPassword').value;
+    
+    if (!username || !password) {
+        showNotification('请输入用户名和密码');
+        return;
+    }
+    
+    if (users.some(u => u.username === username)) {
+        showNotification('用户名已存在');
+        return;
+    }
+    
+    const newUser = {
+        id: 'user' + Date.now(),
+        username: username,
+        password: password,
+        role: 'user',
+        avatar: username[0].toUpperCase()
+    };
+    
+    users.push(newUser);
+    saveToLocalStorage();
+    
+    showNotification('注册成功，请登录');
+    showLogin();
+}
+
+// 更新UI
+function updateUI() {
+    if (!currentUser) return;
+    
+    // 更新用户信息
+    document.getElementById('sidebarUsername').textContent = currentUser.username;
+    document.getElementById('userAvatar').textContent = currentUser.avatar;
+    
+    // 更新角色显示
+    let roleText = '普通用户';
+    if (currentUser.role === 'admin') roleText = '管理员';
+    if (currentUser.role === 'superadmin') roleText = '总管理员';
+    if (currentUser.role === 'owner') roleText = '服主';
+    
+    document.getElementById('sidebarUserrole').textContent = roleText;
+    
+    // 显示/隐藏管理员面板
+    document.getElementById('adminPanel').style.display = isAdmin ? 'block' : 'none';
+    
+    // 显示/隐藏功能按钮
+    document.getElementById('addFriendBtn').style.display = 'inline-block';
+    document.getElementById('createGroupBtn').style.display = 'inline-block';
+}
+
+// 切换标签页
+function switchTab(tab) {
+    if (tab === 'contacts') {
+        document.querySelectorAll('.tab')[0].classList.add('active');
+        document.querySelectorAll('.tab')[1].classList.remove('active');
+        document.getElementById('contactsTab').style.display = 'block';
+        document.getElementById('groupsTab').style.display = 'none';
+    } else {
+        document.querySelectorAll('.tab')[0].classList.remove('active');
+        document.querySelectorAll('.tab')[1].classList.add('active');
+        document.getElementById('contactsTab').style.display = 'none';
+        document.getElementById('groupsTab').style.display = 'block';
+    }
+}
+
+// 选择聊天
+function selectChat(chatId) {
+    currentChat = chatId;
+    document.getElementById('chatTitle').textContent = 
+        chatId === 'user1' ? '张三' : 
+        chatId === 'user2' ? '李四' : 
+        chatId === 'user3' ? '王五' : 
+        chatId === 'group1' ? '技术交流群' : '同学群';
+    
+    // 加载聊天记录
+    loadChatMessages();
+}
+
+// 加载聊天消息
+function loadChatMessages() {
+    const chatMessages = document.getElementById('chatMessages');
+    chatMessages.innerHTML = '';
+    
+    const chatMsgs = messages.filter(m => m.chatId === currentChat);
+    
+    if (chatMsgs.length === 0) {
+        chatMessages.innerHTML = `
+            <div class="message message-other">
+                <div class="message-sender">系统消息</div>
+                <div class="message-bubble">暂无消息，开始聊天吧！</div>
+                <div class="message-time">刚刚</div>
+            </div>
+        `;
+        return;
+    }
+    
+    chatMsgs.forEach(msg => {
+        const isSelf = msg.sender === currentUser.id;
+        const senderName = users.find(u => u.id === msg.sender)?.username || msg.sender;
+        
+        const messageEl = document.createElement('div');
+        messageEl.className = `message ${isSelf ? 'message-self' : 'message-other'}`;
+        messageEl.innerHTML = `
+            <div class="message-sender">${senderName}</div>
+            <div class="message-bubble">${msg.content}</div>
+            <div class="message-time">${formatTime(msg.timestamp)}</div>
+        `;
+        
+        chatMessages.appendChild(messageEl);
+    });
+    
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// 发送消息
+function sendMessage() {
+    if (!currentChat || !currentUser) {
+        showNotification('请先选择聊天对象');
+        return;
+    }
+    
+    const input = document.getElementById('messageInput');
+    const content = input.value.trim();
+    
+    if (!content) return;
+    
+    const newMessage = {
+        id: 'm' + Date.now(),
+        sender: currentUser.id,
+        content: content,
+        timestamp: new Date().toISOString(),
+        chatId: currentChat
+    };
+    
+    messages.push(newMessage);
+    saveToLocalStorage();
+    
+    input.value = '';
+    loadChatMessages();
+}
+
+// 点赞帖子
+function likePost(postId) {
+    const post = posts.find(p => p.id === postId);
+    if (post) {
+        post.likes++;
+        saveToLocalStorage();
+        showNotification('已点赞');
+        // 在实际应用中，这里应该更新UI显示新的点赞数
+    }
+}
+
+// 评论帖子
+function commentPost(postId) {
+    const comment = prompt('请输入评论内容：');
+    if (comment) {
+        const post = posts.find(p => p.id === postId);
+        if (post) {
+            post.comments++;
+            saveToLocalStorage();
+            showNotification('评论成功');
+            // 在实际应用中，这里应该更新UI显示新的评论数
+        }
+    }
+}
+
+// 分享帖子
+function sharePost(postId) {
+    showNotification('已分享到聊天');
+    // 在实际应用中，这里应该实现分享功能
+}
+
+// 显示通知
+function showNotification(message) {
+    const notification = document.getElementById('notification');
+    notification.textContent = message;
+    notification.style.display = 'block';
+    
+    setTimeout(() => {
+        notification.style.display = 'none';
+    }, 3000);
+}
+
+// 格式化时间
+function formatTime(timestamp) {
+    const date = new Date(timestamp);
+    return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+}
+
+// 保存到本地存储
+function saveToLocalStorage() {
+    localStorage.setItem('socialPlatformUsers', JSON.stringify(users));
+    localStorage.setItem('socialPlatformMessages', JSON.stringify(messages));
+    localStorage.setItem('socialPlatformPosts', JSON.stringify(posts));
+}
+
+// 管理员功能 - 显示用户管理
+function showUserManagement() {
+    alert('用户管理功能（仅管理员可用）');
+}
+
+// 管理员功能 - 显示群组管理
+function showGroupManagement() {
+    alert('群组管理功能（仅管理员可用）');
+}
+
+// 管理员功能 - 清空聊天
+function clearChat() {
+    if (confirm('确定要清空当前聊天记录吗？')) {
+        messages = messages.filter(m => m.chatId !== currentChat);
+        saveToLocalStorage();
+        loadChatMessages();
+        showNotification('聊天记录已清空');
+    }
+}
+
+// 管理员功能 - 发布公告
+function postAnnouncement() {
+    const announcement = prompt('请输入公告内容：');
+    if (announcement) {
+        const newMessage = {
+            id: 'm' + Date.now(),
+            sender: 'system',
+            content: `【公告】${announcement}`,
+            timestamp: new Date().toISOString(),
+            chatId: 'all'
+        };
+        
+        messages.push(newMessage);
+        saveToLocalStorage();
+        
+        if (currentChat) {
+            loadChatMessages();
+        }
+        
+        showNotification('公告已发布');
+    }
+}
+
+// 管理员功能 - 管理权限
+function manageAdmins() {
+    alert('权限管理功能（仅服主和总管理员可用）');
+}
+
+// 添加好友
+function showAddFriend() {
+    const friendName = prompt('请输入要添加的好友用户名：');
+    if (friendName) {
+        showNotification(`已发送好友请求给 ${friendName}`);
+    }
+}
+
+// 创建群组
+function showCreateGroup() {
+    const groupName = prompt('请输入群组名称：');
+    if (groupName) {
+        showNotification(`群组 ${groupName} 创建成功`);
+    }
+}
+
+// 初始化
+window.onload = init;
+</script>
+</body>
+</html>
